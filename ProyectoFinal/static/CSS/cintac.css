@@ -1066,3 +1066,75 @@ h2 { font-size:clamp(35px,4vw,53px); letter-spacing:.005em; }
 .additional-costs { min-width:0; border:0; padding:0; margin:16px 0; }
 .additional-costs legend { font-weight:700; }
 .additional-costs p { margin:6px 0 14px; color:#52636c; font-size:14px; }
+
+.cotizador-page .quote-field-invalid label {
+    color:#a51d18;
+}
+.cotizador-page .quote-field-invalid input,
+.cotizador-page .quote-field-invalid select,
+.cotizador-page .quote-field-invalid textarea,
+.cotizador-page .quote-field input:user-invalid,
+.cotizador-page .quote-field select:user-invalid,
+.cotizador-page .quote-field textarea:user-invalid {
+    border:2px solid #b42318;
+    background-color:#fff2f0;
+    box-shadow:0 0 0 4px #b4231826;
+}
+.cotizador-page .quote-field-invalid .quote-field-icon {
+    background:#fee4e2;
+    color:#a51d18;
+}
+
+.cotizador-page .quote-download-success[hidden] {
+    display:none;
+}
+.cotizador-page .quote-download-success {
+    display:flex;
+    align-items:center;
+    gap:18px;
+    padding:22px 26px;
+    margin-bottom:28px;
+    border:2px solid #42a663;
+    border-left-width:8px;
+    border-radius:14px;
+    background:#effaf1;
+    box-shadow:0 12px 30px rgba(36, 122, 59, .14);
+    color:#176b35;
+}
+.cotizador-page .quote-download-success:focus {
+    outline:3px solid #42a663;
+    outline-offset:3px;
+}
+.cotizador-page .quote-download-success-icon {
+    display:grid;
+    flex:none;
+    width:52px;
+    height:52px;
+    place-items:center;
+    border-radius:50%;
+    background:#d6f1dc;
+    color:#247a3b;
+    font-size:30px;
+    font-weight:700;
+}
+.cotizador-page .quote-download-success strong {
+    display:block;
+    font-size:clamp(22px, 3vw, 30px);
+}
+.cotizador-page .quote-download-success p {
+    margin:5px 0 0;
+    color:#247a3b;
+    font-size:17px;
+}
+@media (max-width:520px) {
+    .cotizador-page .quote-download-success {
+        align-items:flex-start;
+        gap:14px;
+        padding:18px;
+    }
+    .cotizador-page .quote-download-success-icon {
+        width:42px;
+        height:42px;
+        font-size:25px;
+    }
+}

@@ -244,6 +244,29 @@ class CotizadorViewTests(TestCase):
         invalida = self.client.post('/Cotizador/cotizador/', datos | {'flete_local': '-1'})
         self.assertIn('flete_local', invalida.context['adicionales'].errors)
 
+    def test_cantidades_sobre_limite_muestran_error_y_no_generan_resultados(self):
+        datos = dict(nombre_cliente='Cliente Prueba', empresa='Empresa Prueba',
+                     correo_cliente='cliente@example.com', peso_carga='24000001',
+                     descripcion_carga='Acero', puerto_origen=self.route.puerto_origen,
+                     puerto_destino=self.route.puerto_destino, operacion='Importación')
+        respuesta = self.client.post('/Cotizador/cotizador/', datos)
+        self.assertContains(respuesta, '24.001 contenedores 20 HQ (máximo 24.000)')
+        self.assertContains(respuesta, '12.001 contenedores 40 HQ (máximo 12.000)')
+        self.assertNotIn('resultados', respuesta.context)
+        self.assertNotIn('cotizaciones_pendientes', self.client.session)
+
+    def test_cantidades_iguales_al_limite_se_permiten(self):
+        datos = dict(nombre_cliente='Cliente Prueba', empresa='Empresa Prueba',
+                     correo_cliente='cliente@example.com', peso_carga='24000000',
+                     descripcion_carga='Acero', puerto_origen=self.route.puerto_origen,
+                     puerto_destino=self.route.puerto_destino, operacion='Importación')
+        respuesta = self.client.post('/Cotizador/cotizador/', datos)
+        cantidades = {
+            resultado['tipo_contenedor']: resultado['cantidad_contenedores']
+            for resultado in respuesta.context['resultados']
+        }
+        self.assertEqual(cantidades, {'20 HQ': 24000, '40 HQ': 12000})
+
     def test_pdf_conserva_tasa_del_calculo(self):
         DolarObservado.objects.update(valor=Decimal('1044.08'))
         datos = dict(nombre_cliente='Cliente Prueba', empresa='Empresa Prueba',
@@ -257,6 +280,16 @@ class CotizadorViewTests(TestCase):
         self.assertIn('1.044,08 CLP', texto_pdf(pdf))
         self.assertIn('CLP $124.246', texto_pdf(pdf))
         self.assertEqual(cotizacion_generada.objects.get().tasa_usd_clp, Decimal('1044.08'))
+
+    def test_campo_con_formato_invalido_queda_destacado(self):
+        datos = dict(nombre_cliente='Cliente1', empresa='Empresa Prueba',
+                     correo_cliente='cliente@example.com', peso_carga='1000',
+                     descripcion_carga='Acero', puerto_origen=self.route.puerto_origen,
+                     puerto_destino=self.route.puerto_destino, operacion='Importación')
+        respuesta = self.client.post('/Cotizador/cotizador/', datos)
+        self.assertEqual(respuesta.context['campo_invalido'], 'nombre_cliente')
+        self.assertContains(respuesta, 'quote-field-invalid')
+        self.assertContains(respuesta, 'aria-invalid="true"')
 
     @patch('Cotizador.views.obtener_dolar', return_value=None)
     def test_tasa_manual_de_emergencia(self, consulta):

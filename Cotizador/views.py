@@ -23,6 +23,7 @@ from .models import (
 )
 
 TASA_HISTORICA = Decimal('950')
+MAX_CONTENEDORES = {'20 HQ': 24000, '40 HQ': 12000}
 
 def _safe_filename(value):
     return re.sub(r'[<>:"/\\|?*]+', '', str(value)).strip()
@@ -79,6 +80,7 @@ def Cotizador(request):
         'dolar': dolar,
         'valor_dolar': numero(dolar.valor, 2) if dolar else None,
         'dolar_anterior': dolar and dolar.fecha < timezone.localdate(),
+        'campo_invalido': None,
         'operaciones': ['Importación', 'Exportación'],
         'rutas_disponibles': [
             {'operacion': ruta.operacion, 'origen': ruta.origen_visible,
@@ -115,7 +117,10 @@ def Cotizador(request):
             if re.fullmatch(r'[0-9]{1,3}(?:\.[0-9]{3})+(?:,[0-9]{1,2})?', entrada):
                 entrada = entrada.replace('.', '')
             if not re.fullmatch(r'[0-9]{1,10}(?:[.,][0-9]{1,2})?', entrada) or Decimal(entrada.replace(',', '.')) <= 0:
-                context.update(form_data=request.POST, error_manual='Ingresa una tasa positiva con hasta dos decimales.')
+                context.update(
+                    form_data=request.POST,
+                    error_manual='Ingresa una tasa positiva con hasta dos decimales.',
+                )
                 return render(request, 'Cotizador/cotizador.html', context)
             tasa = Decimal(entrada.replace(',', '.'))
             fecha_tasa = timezone.localdate()
@@ -130,14 +135,20 @@ def Cotizador(request):
         unidad_peso = request.POST.get('unidad_peso', 'kg')
         valor_carga = request.POST.get('valor_carga', '').strip()
 
-        try:
-            valida_nombre(nombre_cliente)
-            valida_empresa(empresa)
-            validate_login_email(correo_cliente)
-        except ValidationError as error:
-            context['error'] = error.messages[0]
-            context['form_data'] = request.POST
-            return render(request, 'Cotizador/cotizador.html', context)
+        for campo, valor, validar in (
+            ('nombre_cliente', nombre_cliente, valida_nombre),
+            ('empresa', empresa, valida_empresa),
+            ('correo_cliente', correo_cliente, validate_login_email),
+        ):
+            try:
+                validar(valor)
+            except ValidationError as error:
+                context.update(
+                    error=error.messages[0],
+                    form_data=request.POST,
+                    campo_invalido=campo,
+                )
+                return render(request, 'Cotizador/cotizador.html', context)
 
         try:
             peso_ingresado = Decimal(peso)
@@ -151,8 +162,11 @@ def Cotizador(request):
             if peso_carga <= 0:
                 raise ValueError
         except (InvalidOperation, TypeError, ValueError):
-            context['error'] = 'Ingresa un peso de carga válido mayor que cero.'
-            context['form_data'] = request.POST
+            context.update(
+                error='Ingresa un peso de carga válido mayor que cero.',
+                form_data=request.POST,
+                campo_invalido='peso_carga',
+            )
             return render(request, 'Cotizador/cotizador.html', context)
 
         if valor_carga:
@@ -161,8 +175,11 @@ def Cotizador(request):
                 if valor_carga_ingresado < 0:
                     raise ValueError
             except (TypeError, ValueError):
-                context['error'] = 'Ingresa un valor de carga válido.'
-                context['form_data'] = request.POST
+                context.update(
+                    error='Ingresa un valor de carga válido.',
+                    form_data=request.POST,
+                    campo_invalido='valor_carga',
+                )
                 return render(request, 'Cotizador/cotizador.html', context)
         else:
             valor_carga_ingresado = None
@@ -193,10 +210,31 @@ def Cotizador(request):
             context['form_data'] = request.POST
             return render(request, 'Cotizador/cotizador.html', context)
 
+        cantidades = {
+            tipo: ceil(peso_carga / tarifas_por_tipo[tipo].peso_max)
+            for tipo in ('20 HQ', '40 HQ')
+        }
+        excedidos = [
+            f'{cantidad:,}'.replace(',', '.')
+            + f' contenedores {tipo} (máximo {MAX_CONTENEDORES[tipo]:,})'.replace(',', '.')
+            for tipo, cantidad in cantidades.items()
+            if cantidad > MAX_CONTENEDORES[tipo]
+        ]
+        if excedidos:
+            context.update(
+                error=(
+                    'No se puede calcular la cotización: la carga requiere '
+                    + ' y '.join(excedidos)
+                    + '. Reduce el peso de la carga o revisa las tarifas configuradas.'
+                ),
+                form_data=request.POST,
+            )
+            return render(request, 'Cotizador/cotizador.html', context)
+
         resultados = []
         for tipo_contenedor in ('20 HQ', '40 HQ'):
             tarifa = tarifas_por_tipo[tipo_contenedor]
-            cantidad = ceil(peso_carga / tarifa.peso_max)
+            cantidad = cantidades[tipo_contenedor]
             costo_fijo = Decimal(tarifa.costo_fijo) * cantidad
             monto_iva = (costo_fijo * Decimal('0.19')).quantize(Decimal('0.01'))
             monto_total = costo_fijo + monto_iva + flete_local + gastos_portuarios

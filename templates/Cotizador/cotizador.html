@@ -6,7 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="Cotizador de transporte marítimo CINTAC.">
     <title>Cotizador | CINTAC</title>
-    <link rel="stylesheet" href="{% static 'CSS/cintac.css' %}?v=costos-opcionales-1">
+    <link rel="stylesheet" href="{% static 'CSS/cintac.css' %}?v=cotizador-descarga-aviso-1">
 </head>
 <body class="quote-page cotizador-page">
     <header class="quote-header">
@@ -35,6 +35,14 @@
     {% include 'Cotizador/barra_sesion.html' %}
 
     <main class="quote-main container">
+        <div id="quote-download-success" class="quote-download-success" role="status"
+             aria-live="polite" tabindex="-1" hidden>
+            <span class="quote-download-success-icon" aria-hidden="true">✓</span>
+            <div>
+                <strong>¡Cotización descargada!</strong>
+                <p>El archivo PDF se descargó correctamente.</p>
+            </div>
+        </div>
         <section class="quote-intro quote-banner" style="--quote-banner-image: url('{% static 'images/MainCintac/fotopuerto.avif' %}')">
             <p class="eyebrow orange">COTIZADOR CINTAC</p>
             <h1>Calcula tu transporte</h1>
@@ -76,12 +84,14 @@
         </section>
         <details class="fx-manual" {% if form_data.tasa_manual or error_manual %}open{% endif %}>
             <summary>Tipo de cambio de emergencia</summary>
-            <div class="quote-field">
+            <div class="quote-field{% if error_manual %} quote-field-invalid{% endif %}">
                 <label for="tasa_manual">Tasa manual (CLP por 1 USD)</label>
                 <input id="tasa_manual" name="tasa_manual" form="form-cotizar" inputmode="decimal"
-                       value="{{ form_data.tasa_manual }}" placeholder="Ej. 1.044,08" aria-describedby="ayuda-tasa">
+                       value="{{ form_data.tasa_manual }}" placeholder="Ej. 1.044,08"
+                       aria-describedby="ayuda-tasa{% if error_manual %} error-tasa-manual{% endif %}"
+                       {% if error_manual %}aria-invalid="true"{% endif %}>
                 <small id="ayuda-tasa">Solo para esta cotización. Deja el campo vacío para usar el dólar observado.</small>
-                {% if error_manual %}<span class="quote-alert" role="alert">{{ error_manual }}</span>{% endif %}
+                {% if error_manual %}<span id="error-tasa-manual" class="quote-alert" role="alert">{{ error_manual }}</span>{% endif %}
             </div>
         </details>
         <div class="quote-layout">
@@ -99,32 +109,32 @@
                         {% endfor %}
                     </fieldset>
                     <div class="quote-fields">
-                        <div class="quote-field">
+                        <div class="quote-field{% if campo_invalido == 'nombre_cliente' %} quote-field-invalid{% endif %}">
                             <label for="nombre_cliente">
                                 <span class="quote-field-icon" aria-hidden="true">
                                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"></circle><path d="M5 21a7 7 0 0 1 14 0"></path></svg>
                                 </span>
                                 Nombre del cliente
                             </label>
-                            <input id="nombre_cliente" name="nombre_cliente" type="text" maxlength="100" value="{{ form_data.nombre_cliente|default:'' }}" required>
+                            <input id="nombre_cliente" name="nombre_cliente" type="text" maxlength="100" value="{{ form_data.nombre_cliente|default:'' }}" required {% if campo_invalido == 'nombre_cliente' %}aria-invalid="true"{% endif %}>
                         </div>
-                        <div class="quote-field">
+                        <div class="quote-field{% if campo_invalido == 'empresa' %} quote-field-invalid{% endif %}">
                             <label for="empresa">
                                 <span class="quote-field-icon" aria-hidden="true">
                                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16M2 21h20M8 7h1m3 0h1M8 11h1m3 0h1M9 21v-4h4v4"></path><path d="M16 9h2a2 2 0 0 1 2 2v10"></path></svg>
                                 </span>
                                 Empresa
                             </label>
-                            <input id="empresa" name="empresa" type="text" maxlength="100" value="{{ form_data.empresa|default:'' }}" required>
+                            <input id="empresa" name="empresa" type="text" maxlength="100" value="{{ form_data.empresa|default:'' }}" required {% if campo_invalido == 'empresa' %}aria-invalid="true"{% endif %}>
                         </div>
-                        <div class="quote-field">
+                        <div class="quote-field{% if campo_invalido == 'correo_cliente' %} quote-field-invalid{% endif %}">
                             <label for="correo_cliente">
                                 <span class="quote-field-icon" aria-hidden="true">
                                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"></rect><path d="m3 7 9 6 9-6"></path></svg>
                                 </span>
                                 Correo del cliente
                             </label>
-                            <input id="correo_cliente" name="correo_cliente" type="email" maxlength="100" value="{{ form_data.correo_cliente|default:'' }}" required>
+                            <input id="correo_cliente" name="correo_cliente" type="email" maxlength="100" value="{{ form_data.correo_cliente|default:'' }}" required {% if campo_invalido == 'correo_cliente' %}aria-invalid="true"{% endif %}>
                         </div>
                         <div class="quote-field">
                             <label for="puerto_origen">
@@ -148,7 +158,7 @@
                                 <option value="">Selecciona un puerto</option>
                             </select>
                         </div>
-                        <div class="quote-field">
+                        <div class="quote-field{% if campo_invalido == 'peso_carga' %} quote-field-invalid{% endif %}">
                             <label for="peso_carga">
                                 <span class="quote-field-icon" aria-hidden="true">
                                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 20h14l-1.5-12h-11L5 20Z"></path><path d="M9 8a3 3 0 0 1 6 0m-3 4v3m-1.5-1.5L12 12l1.5 1.5"></path></svg>
@@ -156,21 +166,21 @@
                                 Peso de la carga
                             </label>
                             <div class="weight-input-group">
-                                <input id="peso_carga" name="peso_carga" type="number" min="1" step="1" value="{{ form_data.peso_carga|default:'' }}" required>
+                                <input id="peso_carga" name="peso_carga" type="number" min="1" step="1" value="{{ form_data.peso_carga|default:'' }}" required {% if campo_invalido == 'peso_carga' %}aria-invalid="true"{% endif %}>
                                 <select id="unidad_peso" name="unidad_peso" aria-label="Unidad del peso">
                                     <option value="kg" {% if form_data.unidad_peso != 'ton' %}selected{% endif %}>kg</option>
                                     <option value="ton" {% if form_data.unidad_peso == 'ton' %}selected{% endif %}>ton</option>
                                 </select>
                             </div>
                         </div>
-                        <div class="quote-field">
+                        <div class="quote-field{% if campo_invalido == 'valor_carga' %} quote-field-invalid{% endif %}">
                             <label for="valor_carga">
                                 <span class="quote-field-icon" aria-hidden="true">
                                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><path d="M16 8.5c-.7-.6-1.7-1-3-1-1.8 0-3 .8-3 2s1.2 1.8 3 2 3 .8 3 2-1.2 2-3 2c-1.3 0-2.4-.4-3.1-1.1M12 6v12"></path></svg>
                                 </span>
                                 Valor de la carga (CLP) (opcional)
                             </label>
-                            <input id="valor_carga" name="valor_carga" type="number" min="0" step="1" value="{{ form_data.valor_carga|default:'' }}">
+                            <input id="valor_carga" name="valor_carga" type="number" min="0" step="1" value="{{ form_data.valor_carga|default:'' }}" {% if campo_invalido == 'valor_carga' %}aria-invalid="true"{% endif %}>
                         </div>
                     </div>
                     <div class="quote-field">
@@ -187,7 +197,7 @@
                         <p>Ingresa importes finales en USD por todo el embarque. Cada costo se suma una vez al total.</p>
                         <div class="quote-fields">
                             {% for campo in adicionales %}
-                                <div class="quote-field">{{ campo.label_tag }} {{ campo }} {{ campo.errors }}</div>
+                                <div class="quote-field{% if campo.errors %} quote-field-invalid{% endif %}">{{ campo.label_tag }} {{ campo }} {{ campo.errors }}</div>
                             {% endfor %}
                         </div>
                     </fieldset>
@@ -240,6 +250,14 @@
     {{ rutas_disponibles|json_script:"rutas-disponibles" }}
     <script>
         document.addEventListener('DOMContentLoaded', function () {
+            if (sessionStorage.getItem('cotizador:descargaExitosa') === '1') {
+                sessionStorage.removeItem('cotizador:descargaExitosa');
+                const avisoDescarga = document.getElementById('quote-download-success');
+                avisoDescarga.hidden = false;
+                avisoDescarga.focus();
+                avisoDescarga.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+
             var origen = document.getElementById('puerto_origen');
             var destino = document.getElementById('puerto_destino');
             const rutas = JSON.parse(document.getElementById('rutas-disponibles').textContent);
@@ -345,8 +363,11 @@
                                 ? filenameMatch[1]
                                 : 'Cotizacion.pdf';
                             link.click();
-                            URL.revokeObjectURL(url);
-                            window.location.href = "{% url 'cotizador' %}";
+                            sessionStorage.setItem('cotizador:descargaExitosa', '1');
+                            window.setTimeout(function () {
+                                URL.revokeObjectURL(url);
+                                window.location.href = "{% url 'cotizador' %}";
+                            }, 300);
                         }).catch(function (error) {
                             button.disabled = false;
                             window.alert(error.message);
