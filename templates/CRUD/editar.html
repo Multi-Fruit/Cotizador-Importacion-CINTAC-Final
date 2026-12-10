@@ -7,6 +7,7 @@
     <meta name="description" content="Editar una ruta logística CINTAC.">
     <title>Editar ruta | CINTAC</title>
     <link rel="stylesheet" href="{% static 'CSS/cintac.css' %}?v=usuario-conectado-1">
+    <link rel="stylesheet" href="{% static 'CSS/pie-de-pagina.css' %}">
 </head>
 <body class="quote-page cotizador-page">
     {% include 'Cotizador/encabezado_regresar.html' %}
@@ -107,5 +108,6 @@
             {% endif %}
         </section>
     </main>
+    {% include 'Cotizador/pie_de_pagina.html' %}
 </body>
 </html>

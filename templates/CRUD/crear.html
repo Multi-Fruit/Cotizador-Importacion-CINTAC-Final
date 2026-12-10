@@ -7,6 +7,7 @@
     <meta name="description" content="Crear una ruta logística CINTAC.">
     <title>Crear ruta | CINTAC</title>
     <link rel="stylesheet" href="{% static 'CSS/cintac.css' %}?v=usuario-conectado-1">
+    <link rel="stylesheet" href="{% static 'CSS/pie-de-pagina.css' %}">
 </head>
 <body class="quote-page cotizador-page">
     {% include 'Cotizador/encabezado_regresar.html' %}
@@ -119,5 +120,6 @@
         control.addEventListener('change', () => actualizarPuertos(false)));
     actualizarPuertos(true);
 </script>
+    {% include 'Cotizador/pie_de_pagina.html' %}
 </body>
 </html>
