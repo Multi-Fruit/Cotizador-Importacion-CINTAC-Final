@@ -7,6 +7,7 @@
     <meta name="description" content="Cotizador de transporte marítimo CINTAC.">
     <title>Cotizador | CINTAC</title>
     <link rel="stylesheet" href="{% static 'CSS/cintac.css' %}?v=cotizador-descarga-aviso-1">
+    <link rel="stylesheet" href="{% static 'CSS/pie-de-pagina.css' %}">
 </head>
 <body class="quote-page cotizador-page">
     <header class="quote-header">
@@ -377,5 +378,6 @@
             });
         </script>
     {% endif %}
+    {% include 'Cotizador/pie_de_pagina.html' %}
 </body>
 </html>
