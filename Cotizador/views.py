@@ -99,7 +99,7 @@ def Cotizador(request):
             fila = tarifas_por_ruta.setdefault(ruta.pk, {'ruta': ruta})
             simbolo = '$' if tarifa.moneda_original == 'USD' else ''
             fila['precio_20' if tarifa.tipo_contenedor == '20 HQ' else 'precio_40'] = (
-                f'{tarifa.moneda_original} {simbolo}{tarifa.costo_fijo:,}'.replace(',', '.')
+                f'{tarifa.moneda_original} {simbolo}{tarifa.costo_fijo:,}'
             )
     context['tarifas_actuales'] = tarifas_por_ruta.values()
 
