@@ -210,6 +210,11 @@ def Cotizador(request):
             context['form_data'] = request.POST
             return render(request, 'Cotizador/cotizador.html', context)
 
+        if any(tarifa.costo_fijo <= 0 for tarifa in tarifas_por_tipo.values()):
+            context['error'] = 'La ruta tiene una tarifa de flete inválida. Corrígela en Editar ruta antes de cotizar.'
+            context['form_data'] = request.POST
+            return render(request, 'Cotizador/cotizador.html', context)
+
         cantidades = {
             tipo: ceil(peso_carga / tarifas_por_tipo[tipo].peso_max)
             for tipo in ('20 HQ', '40 HQ')

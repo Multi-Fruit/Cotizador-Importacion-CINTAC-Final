@@ -338,6 +338,11 @@ class CotizadorViewTests(TestCase):
         crear = '/Cotizador/crear/'
         self.assertContains(self.client.post(crear, datos), 'Selecciona puertos válidos')
         datos['operacion'] = 'Exportación'
+        for campo in ('costo_fijo_20hq', 'costo_fijo_40hq'):
+            for invalida in (0, -1):
+                respuesta = self.client.post(crear, datos | {campo: invalida})
+                self.assertIn(campo, respuesta.context['form'].errors)
+                self.assertNotIn('created_route', respuesta.context)
         ruta = self.client.post(crear, datos).context['created_route']
         self.assertEqual(ruta.operacion, 'Exportación')
         self.assertEqual(tarifa_contenedor.objects.filter(id_ruta=ruta).count(), 2)
@@ -352,6 +357,18 @@ class CotizadorViewTests(TestCase):
         datos.update(operacion='Importación', puerto_origen='Callao, Perú',
                      puerto_destino='San Antonio, Chile')
         self.assertEqual(self.client.post(crear, datos).context['created_route'].operacion, 'Importación')
+
+    def test_rechaza_tarifa_cero_en_ruta_existente(self):
+        tarifa_contenedor.objects.filter(id_ruta=self.route, tipo_contenedor='20 HQ').update(costo_fijo=0)
+        respuesta = self.client.post('/Cotizador/cotizador/', dict(
+            nombre_cliente='Cliente Prueba', empresa='Empresa Prueba',
+            correo_cliente='cliente@example.com', peso_carga='1000',
+            descripcion_carga='Acero', puerto_origen=self.route.puerto_origen,
+            puerto_destino=self.route.puerto_destino, operacion='Importación',
+        ))
+        self.assertContains(respuesta, 'Corrígela en Editar ruta')
+        self.assertNotIn('resultados', respuesta.context)
+        self.assertNotIn('cotizaciones_pendientes', self.client.session)
 
     def test_logo_regresa_al_cotizador_con_la_sesion_activa(self):
         inicio = '/Cotizador/cotizador/'
