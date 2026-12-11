@@ -26,7 +26,8 @@ class CrearRutaForm(forms.Form):
     )
     costo_fijo_20hq = forms.DecimalField(
         label='Costo fijo 20HQ (USD)',
-        min_value=Decimal('0'),
+        min_value=Decimal('1'),
+        error_messages={'min_value': 'La tarifa debe ser mayor que cero.'},
         decimal_places=0,
         max_digits=10,
     )
@@ -37,7 +38,8 @@ class CrearRutaForm(forms.Form):
     )
     costo_fijo_40hq = forms.DecimalField(
         label='Costo fijo 40HQ (USD)',
-        min_value=Decimal('0'),
+        min_value=Decimal('1'),
+        error_messages={'min_value': 'La tarifa debe ser mayor que cero.'},
         decimal_places=0,
         max_digits=10,
     )
