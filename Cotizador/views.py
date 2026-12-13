@@ -133,7 +133,7 @@ def Cotizador(request):
         descripcion = request.POST.get('descripcion_carga', '').strip()
         peso = request.POST.get('peso_carga', '').strip()
         unidad_peso = request.POST.get('unidad_peso', 'kg')
-        valor_carga = request.POST.get('valor_carga', '').strip()
+        valor_carga = request.POST.get('valor_carga_usd', '').strip()
 
         for campo, valor, validar in (
             ('nombre_cliente', nombre_cliente, valida_nombre),
@@ -169,20 +169,15 @@ def Cotizador(request):
             )
             return render(request, 'Cotizador/cotizador.html', context)
 
-        if valor_carga:
-            try:
-                valor_carga_ingresado = int(valor_carga)
-                if valor_carga_ingresado < 0:
-                    raise ValueError
-            except (TypeError, ValueError):
-                context.update(
-                    error='Ingresa un valor de carga válido.',
-                    form_data=request.POST,
-                    campo_invalido='valor_carga',
-                )
-                return render(request, 'Cotizador/cotizador.html', context)
-        else:
-            valor_carga_ingresado = None
+        if request.POST.get('valor_carga') and 'valor_carga_usd' not in request.POST:
+            context.update(error='El valor de la carga ahora se ingresa en USD. Revisa el importe antes de continuar.',
+                           form_data=request.POST, campo_invalido='valor_carga_usd')
+            return render(request, 'Cotizador/cotizador.html', context)
+        if valor_carga and not re.fullmatch(r'[0-9]{1,14}(?:[.,][0-9]{1,2})?', valor_carga):
+            context.update(error='Ingresa un valor de carga en USD mayor o igual a cero, con hasta dos decimales.',
+                           form_data=request.POST, campo_invalido='valor_carga_usd')
+            return render(request, 'Cotizador/cotizador.html', context)
+        valor_carga_ingresado = Decimal(valor_carga.replace(',', '.')) if valor_carga else None
 
         ruta = next((ruta for ruta in rutas
                      if ruta.origen_visible == origen and ruta.puerto_destino == destino
@@ -252,7 +247,7 @@ def Cotizador(request):
                 'descripcion_carga': descripcion,
                 'peso_carga': peso_carga,
                 'valor_carga': valor_carga_ingresado,
-                'valor_carga_formateado': _format_clp(valor_carga_ingresado),
+                'valor_carga_formateado': f'USD ${valor_carga_ingresado:,.2f}' if valor_carga_ingresado is not None else 'No ingresado',
                 'peso_max': tarifa.peso_max,
                 'cantidad_contenedores': cantidad,
                 'costo_fijo': costo_fijo,
@@ -271,7 +266,7 @@ def Cotizador(request):
                 'correo_cliente': resultado['correo_cliente'],
                 'descripcion_carga': resultado['descripcion_carga'],
                 'peso_ingresado_kg': resultado['peso_carga'],
-                'valor_carga_kg': resultado['valor_carga'],
+                'valor_carga_usd': str(valor_carga_ingresado) if valor_carga_ingresado is not None else None,
                 'tipo_contenedor': resultado['tipo_contenedor'],
                 'cantidad_contenedores': resultado['cantidad_contenedores'],
                 'id_ruta': ruta.pk,
@@ -341,7 +336,8 @@ def informe(request):
                 correo_cliente=cotizacion['correo_cliente'],
                 descripcion_carga=cotizacion['descripcion_carga'],
                 peso_ingresado_kg=cotizacion['peso_ingresado_kg'],
-                valor_carga_kg=cotizacion['valor_carga_kg'],
+                valor_carga_kg=cotizacion.get('valor_carga_kg'),
+                valor_carga_usd=cotizacion.get('valor_carga_usd'),
                 tipo_contenedor=cotizacion['tipo_contenedor'],
                 cantidad_contenedores=cotizacion['cantidad_contenedores'],
                 flete_local=cotizacion.get('flete_local', 0),
@@ -400,9 +396,12 @@ def historial(request):
         historial_cotizaciones = historial_cotizaciones.none()
 
     for cotizacion in historial_cotizaciones:
-        cotizacion.valor_carga_formateado = _format_clp(
-            cotizacion.valor_carga_kg
-        )
+        if cotizacion.valor_carga_usd is not None:
+            cotizacion.valor_carga_formateado = f'USD ${cotizacion.valor_carga_usd:,.2f}'
+        elif cotizacion.valor_carga_kg is not None:
+            cotizacion.valor_carga_formateado = f'CLP {_format_clp(cotizacion.valor_carga_kg)}'
+        else:
+            cotizacion.valor_carga_formateado = 'No ingresado'
 
     context = {
         'historial_cotizaciones': historial_cotizaciones,
@@ -426,7 +425,7 @@ def detalle_cotizacion(request, cotizacion_id):
             campo: getattr(registro, campo) for campo in (
                 'nombre_cliente', 'empresa', 'correo_cliente', 'descripcion_carga',
                 'tipo_contenedor', 'cantidad_contenedores', 'peso_ingresado_kg',
-                'valor_carga_kg', 'monto_IVA', 'monto_total',
+                'valor_carga_kg', 'valor_carga_usd', 'monto_IVA', 'monto_total',
             )
         }
         datos.update(

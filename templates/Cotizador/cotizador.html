@@ -174,14 +174,14 @@
                                 </select>
                             </div>
                         </div>
-                        <div class="quote-field{% if campo_invalido == 'valor_carga' %} quote-field-invalid{% endif %}">
-                            <label for="valor_carga">
+                        <div class="quote-field{% if campo_invalido == 'valor_carga_usd' %} quote-field-invalid{% endif %}">
+                            <label for="valor_carga_usd">
                                 <span class="quote-field-icon" aria-hidden="true">
                                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><path d="M16 8.5c-.7-.6-1.7-1-3-1-1.8 0-3 .8-3 2s1.2 1.8 3 2 3 .8 3 2-1.2 2-3 2c-1.3 0-2.4-.4-3.1-1.1M12 6v12"></path></svg>
                                 </span>
-                                Valor de la carga (CLP) (opcional)
+                                Valor de la carga (USD) (opcional)
                             </label>
-                            <input id="valor_carga" name="valor_carga" type="number" min="0" step="1" value="{{ form_data.valor_carga|default:'' }}" {% if campo_invalido == 'valor_carga' %}aria-invalid="true"{% endif %}>
+                            <input id="valor_carga_usd" name="valor_carga_usd" type="number" min="0" step="0.01" value="{{ form_data.valor_carga_usd|default:'' }}" {% if campo_invalido == 'valor_carga_usd' %}aria-invalid="true"{% endif %}>
                         </div>
                     </div>
                     <div class="quote-field">
@@ -225,7 +225,7 @@
                                 <div><dt>Correo</dt><dd>{{ resultado.correo_cliente }}</dd></div>
                                 <div><dt>Carga</dt><dd>{{ resultado.descripcion_carga|default:"Sin descripción" }}</dd></div>
                                 <div><dt>Peso ingresado</dt><dd>{{ resultado.peso_carga }} kg</dd></div>
-                                <div><dt>Valor de la carga (CLP)</dt><dd>{{ resultado.valor_carga_formateado }}</dd></div>
+                                <div><dt>Valor de la carga</dt><dd>{{ resultado.valor_carga_formateado }}</dd></div>
                                 <div><dt>Contenedores necesarios</dt><dd class="quote-highlight">{{ resultado.cantidad_contenedores }}</dd></div>
                                 {% if tasa_manual_aplicada %}<div><dt>Tipo de cambio manual</dt><dd>${{ tasa_manual_aplicada }} CLP por USD</dd></div>{% endif %}
                                 <div><dt>Flete marítimo</dt><dd>{{ resultado.moneda }} {{ resultado.costo_fijo|floatformat:2 }}</dd></div>
