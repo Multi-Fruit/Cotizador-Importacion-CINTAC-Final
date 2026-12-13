@@ -455,7 +455,7 @@ class CotizadorViewTests(TestCase):
                 'puerto_destino': 'Valparaíso, Chile',
                 'operacion': 'Importación',
                 'peso_carga': '1500',
-                'valor_carga_usd': '75000.25',
+                'valor_carga': '75000',
                 'descripcion_carga': 'Carga valorizada',
             },
         )
@@ -467,15 +467,15 @@ class CotizadorViewTests(TestCase):
         )
 
         self.assertEqual(report_response.status_code, 200)
-        self.assertIn('Valor de carga: USD $75,000.25', texto_pdf(report_response))
+        self.assertIn('Valor de carga: CLP $75.000', texto_pdf(report_response))
         registro = cotizacion_generada.objects.get()
-        self.assertEqual(registro.valor_carga_usd, Decimal('75000.25'))
-        self.assertIsNone(registro.valor_carga_kg)
+        self.assertEqual(registro.valor_carga_kg, 75000)
+        self.assertIsNone(registro.valor_carga_usd)
         history_response = self.client.get('/Cotizador/historial/')
-        self.assertContains(history_response, 'USD $75,000.25')
-        cotizacion_generada.objects.filter(pk=registro.pk).update(valor_carga_usd=None, valor_carga_kg=75000, comprobante_pdf=None)
-        self.assertContains(self.client.get('/Cotizador/historial/'), 'CLP $75.000')
-        self.assertIn('Valor de carga: CLP $75.000', texto_pdf(self.client.get(f'/Cotizador/historial/{registro.pk}/detalle/')))
+        self.assertContains(history_response, 'CLP $75.000')
+        cotizacion_generada.objects.filter(pk=registro.pk).update(valor_carga_usd=Decimal('75000.25'), valor_carga_kg=None, comprobante_pdf=None)
+        self.assertContains(self.client.get('/Cotizador/historial/'), 'USD $75,000.25')
+        self.assertIn('Valor de carga: USD $75,000.25', texto_pdf(self.client.get(f'/Cotizador/historial/{registro.pk}/detalle/')))
 
     def test_operacion_depende_del_sentido_de_la_ruta(self):
         for origen, destino, operacion, otra in [
