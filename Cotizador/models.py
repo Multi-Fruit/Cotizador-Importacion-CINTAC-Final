@@ -1,5 +1,4 @@
 import re
-from unicodedata import normalize
 
 from django.core.exceptions import ValidationError
 from django.db import models
@@ -38,20 +37,19 @@ def validate_login_email(value):
         )
         
 def valida_nombre(value):
-    nombre = normalize('NFC', value).replace(' ', '')
-    if not nombre.isalpha():
-        raise ValidationError('El nombre solo puede contener letras y espacios.')
-
-
-def valida_empresa(value):
-    empresa = normalize('NFC', value).replace(' ', '').replace('.', '')
-    if not empresa.isalnum():
+    if not re.match(r'^[a-zA-Z\s]+$', value):
         raise ValidationError(
-            'La empresa debe incluir al menos una letra o un número. '
-            'También puede contener espacios y puntos.'
+            'El nombre solo puede contener letras y espacios.'
+        ) 
+        
+def valida_empresa(value):
+    #solo puede contener letras, números y espacios
+    if not re.match(r'^[a-zA-Z0-9\s]+$', value):
+        raise ValidationError(
+            'El nombre de la empresa solo puede contener letras, números y espacios.'
         )
-
-
+        
+        
 class Login(models.Model):
     ROL_FIJO = 'Administrador CINTAC'
     
