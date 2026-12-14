@@ -149,8 +149,7 @@ class cotizacion_generada(models.Model):
     correo_cliente = models.CharField(max_length=100, validators=[validate_login_email], null=False)
     descripcion_carga = models.TextField(null=False)
     peso_ingresado_kg = models.IntegerField(null=False)
-    valor_carga_kg = models.IntegerField(null=True, blank=True)  # Valor histórico en CLP.
-    valor_carga_usd = models.DecimalField(max_digits=16, decimal_places=2, null=True, blank=True)
+    valor_carga_kg = models.IntegerField(null=True, blank=True)  # Valor histórico en USD.
     tipo_contenedor = models.CharField(max_length=50, null=False)
     cantidad_contenedores = models.IntegerField(null=False)
     flete_local = models.DecimalField(max_digits=12, decimal_places=2, default=0)
