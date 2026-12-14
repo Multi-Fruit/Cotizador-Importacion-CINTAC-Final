@@ -95,7 +95,7 @@ def generar_cotizacion_pdf(datos, registro, cambio):
     if datos.get('peso_max'):
         carga.append(texto(f"Capacidad por contenedor: {numero(datos['peso_max'])} kg"))
     if registro.valor_carga_kg is not None:
-        carga.append(texto(f"Valor de carga: USD ${registro.valor_carga_kg:,.2f}"))
+        carga.append(texto(f"Valor de carga: USD ${numero(registro.valor_carga_kg)}"))
     cliente = [texto('Cliente', 15, True), texto(datos['nombre_cliente'], negrita=True),
                texto(datos['empresa']), texto(datos['correo_cliente'])]
     secciones.extend([tabla([[cliente, carga]], [ancho*.52, ancho*.48], margen=0), Spacer(1, 30),

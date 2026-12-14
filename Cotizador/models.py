@@ -43,10 +43,9 @@ def valida_nombre(value):
         ) 
         
 def valida_empresa(value):
-    #solo puede contener letras, números y espacios
-    if not re.match(r'^[a-zA-Z0-9\s]+$', value):
+    if not re.match(r'^[a-zA-Z0-9\s.,#&]+$', value):
         raise ValidationError(
-            'El nombre de la empresa solo puede contener letras, números y espacios.'
+            'El nombre de la empresa solo puede contener letras, números, espacios y los caracteres ., # y &.'
         )
         
         
@@ -147,7 +146,7 @@ class cotizacion_generada(models.Model):
     correo_cliente = models.CharField(max_length=100, validators=[validate_login_email], null=False)
     descripcion_carga = models.TextField(null=False)
     peso_ingresado_kg = models.IntegerField(null=False)
-    valor_carga_kg = models.IntegerField(null=True, blank=True)  # Valor histórico en USD.
+    valor_carga_kg = models.IntegerField(null=True, blank=True)
     tipo_contenedor = models.CharField(max_length=50, null=False)
     cantidad_contenedores = models.IntegerField(null=False)
     flete_local = models.DecimalField(max_digits=12, decimal_places=2, default=0)

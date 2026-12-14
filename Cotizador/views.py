@@ -350,7 +350,6 @@ def informe(request):
                 descripcion_carga=cotizacion['descripcion_carga'],
                 peso_ingresado_kg=cotizacion['peso_ingresado_kg'],
                 valor_carga_kg=cotizacion.get('valor_carga_kg'),
-                valor_carga_usd=cotizacion.get('valor_carga_usd'),
                 tipo_contenedor=cotizacion['tipo_contenedor'],
                 cantidad_contenedores=cotizacion['cantidad_contenedores'],
                 flete_local=cotizacion.get('flete_local', 0),
@@ -409,10 +408,8 @@ def historial(request):
         historial_cotizaciones = historial_cotizaciones.none()
 
     for cotizacion in historial_cotizaciones:
-        if cotizacion.valor_carga_usd is not None:
-            cotizacion.valor_carga_formateado = f'USD ${cotizacion.valor_carga_usd:,.2f}'
-        elif cotizacion.valor_carga_kg is not None:
-            cotizacion.valor_carga_formateado = f'CLP {_format_clp(cotizacion.valor_carga_kg)}'
+        if cotizacion.valor_carga_kg is not None:
+            cotizacion.valor_carga_formateado = f'USD {_format_clp(cotizacion.valor_carga_kg)}'
         else:
             cotizacion.valor_carga_formateado = 'No ingresado'
 
@@ -438,7 +435,7 @@ def detalle_cotizacion(request, cotizacion_id):
             campo: getattr(registro, campo) for campo in (
                 'nombre_cliente', 'empresa', 'correo_cliente', 'descripcion_carga',
                 'tipo_contenedor', 'cantidad_contenedores', 'peso_ingresado_kg',
-                'valor_carga_kg', 'valor_carga_usd', 'monto_IVA', 'monto_total',
+                'valor_carga_kg', 'monto_IVA', 'monto_total',
             )
         }
         datos.update(

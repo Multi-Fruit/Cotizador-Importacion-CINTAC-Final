@@ -14,6 +14,7 @@ from .models import (
     cotizacion_generada,
     ruta_logistica,
     tarifa_contenedor,
+    valida_empresa,
     validate_login_password,
 )
 
@@ -80,6 +81,15 @@ class LoginViewTests(TestCase):
                     validate_login_password(password)
 
         validate_login_password('Valida123')
+
+
+class EmpresaValidationTests(TestCase):
+    def test_empresa_permite_puntuacion_especificada(self):
+        valida_empresa('Empresa S.A., #1 & Compania')
+
+    def test_empresa_rechaza_puntuacion_no_permitida(self):
+        with self.assertRaises(ValidationError):
+            valida_empresa('Empresa $')
 
 
 class RutaLogisticaModelTests(TestCase):
@@ -467,15 +477,19 @@ class CotizadorViewTests(TestCase):
         )
 
         self.assertEqual(report_response.status_code, 200)
-        self.assertIn('Valor de carga: CLP $75.000', texto_pdf(report_response))
+        self.assertIn('Valor de carga: USD $75.000', texto_pdf(report_response))
         registro = cotizacion_generada.objects.get()
         self.assertEqual(registro.valor_carga_kg, 75000)
-        self.assertIsNone(registro.valor_carga_usd)
         history_response = self.client.get('/Cotizador/historial/')
-        self.assertContains(history_response, 'CLP $75.000')
-        cotizacion_generada.objects.filter(pk=registro.pk).update(valor_carga_usd=Decimal('75000.25'), valor_carga_kg=None, comprobante_pdf=None)
-        self.assertContains(self.client.get('/Cotizador/historial/'), 'USD $75,000.25')
-        self.assertIn('Valor de carga: USD $75,000.25', texto_pdf(self.client.get(f'/Cotizador/historial/{registro.pk}/detalle/')))
+        self.assertContains(history_response, 'USD $75.000')
+        cotizacion_generada.objects.filter(pk=registro.pk).update(comprobante_pdf=None)
+        detalle = f'/Cotizador/historial/{registro.pk}/detalle/'
+        copia = self.client.get(detalle)
+        self.assertEqual(copia.status_code, 200)
+        self.assertIn('Valor de carga: USD $75.000', texto_pdf(copia))
+        descarga = self.client.get(detalle + '?descargar=1')
+        self.assertIn('Valor de carga: USD $75.000', texto_pdf(descarga))
+        self.assertTrue(descarga['Content-Disposition'].startswith('attachment'))
 
     def test_operacion_depende_del_sentido_de_la_ruta(self):
         for origen, destino, operacion, otra in [
